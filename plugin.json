@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "aisroilov.switchboard",
+	"version": "0.1.0",
+	"title": "Pi Switchboard",
+	"description": "Open remote Pis from the Pi switcher of the Mac app.",
+	"icon": "computer",
+	"requires": ["pi.auth", "pi.secrets"]
+}

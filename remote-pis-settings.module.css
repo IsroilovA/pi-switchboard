@@ -1,0 +1,11 @@
+/* The remote Pis' Settings part (remote-pis-settings.tsx): what the kit's rows leave open. Elanor's tokens only. */
+
+/* A long host name breaks instead of running under the row's buttons on a phone. */
+.state {
+	overflow-wrap: anywhere;
+}
+
+/* A Pi's sign-in, a list of its own right under its row: one line between the two, not each one's own. */
+.signIn {
+	margin-block-start: calc(-1 * var(--semantic-dimension-border-width-small));
+}
