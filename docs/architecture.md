@@ -3,8 +3,8 @@
 Pi Switchboard is a Pi Roam plugin that adds remote Pis to the Pi switcher of the Pi Roam Mac app. You install it on
 your own Pi. The Pis you connect to stay standard: they need no plugin and no change.
 
-> **Status: built and tested outside the Mac app.** The app itself has not opened a Pi through it yet. "What we know" says
-> what was tested and what is still open.
+> **Status: in use.** The Mac app opens a Pi behind Cloudflare Access through it. "What we know" says what was tested and
+> what is still open.
 
 ## The problem
 
@@ -111,7 +111,7 @@ Cloudflare's token travels in `cf-access-token`. `Authorization` stays free for 
 
 ### How a Pi stands
 
-Each Pi is asked once a minute, when the switcher asks, and when Cloudflare turns a request away. The check finds
+Each Pi is asked once a minute, when the switcher asks (which gets what was last known, without waiting), and when Cloudflare turns a request away. The check finds
 the status: online, not reachable, signed out, needs an approval, or behind a Cloudflare that lets in browsers only. A Pi in
 any status is asked again, so one that recovers comes back by itself. Only a renewal Cloudflare refuses says so without
 waiting for a check, for the requests that wait on it.
@@ -142,15 +142,11 @@ Tested with Pi Roam 1.11.0. The plugin also takes 1.10.0, whose code is the same
   page. Remote Pis and Cloudflare are stand-ins there.
 - **Two throwaway Pis and Chrome, taking the app's steps:** adding by link, opening, removing. An open page came back after
   this Pi restarted, and a remote Pi that stopped came back by itself.
-- **An earlier version** opened a real Pi behind Cloudflare Access and a tunnel, signed in, with its live connection open.
-
-Read in the Mac app's code, not yet tried in the app: that `radius-open` may return `http://127.0.0.1`, and how it exchanges
-the pass and signs in (`mac-app.ts`).
+- **The Mac app** (1.10.0) listed and opened a real Pi behind Cloudflare Access and a tunnel, approved from the settings page.
 
 Still to prove:
 
-- [ ] The Mac app shows, opens and restores a listed Pi.
-- [ ] This version against real Cloudflare Access, approved from the settings page.
+- [ ] The Mac app opens the Pi a window showed again after the app was quit.
 - [ ] Cloudflare gives an approval for one address alone. We ask for it (`resource`); a hostile Pi naming someone else's
       Cloudflare team should get nothing usable. Two Access applications would show it.
 - [ ] Terminals, widgets and file uploads through the gateway in daily use.

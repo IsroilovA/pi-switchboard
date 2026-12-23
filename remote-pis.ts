@@ -41,7 +41,7 @@ export const RemotePis = switchboardPlugin.local("remote-pis-work", {
 		rename: method(obj({ pi: RemotePiId, name: str() })),
 		/** Removes a Pi, then tells it; answers whether it could be told. */
 		remove: method(obj({ pi: RemotePiId }), bool()),
-		/** The Pis for the switcher, those not asked lately asked first, within the app's patience. */
+		/** The Pis for the switcher as last known, at once; those not asked lately are asked again meanwhile. */
 		list: method(obj({}), arr(RemotePi)),
 		/** An address that opens a Pi once, at its gateway; `null` when it can't be opened now. */
 		open: method(obj({ pi: RemotePiId }), union([str(), nul()])),
@@ -104,7 +104,7 @@ export function serveRemotePis(host: FacetHost<PiRoamPrincipal>, checkEveryMs = 
 /** An answer younger than this is not asked for again by the list. */
 const FRESH_MS = 5_000;
 
-/** How long the list waits for the Pis it asks: well within the app's patience, with time left to answer. */
+/** How long the list waits for the Pis not known yet: well within the app's patience, with time left to answer. */
 const LIST_WAIT_MS = APP_PATIENCE_MS / 3;
 
 /**
@@ -133,10 +133,19 @@ class Connections {
 		return kept === undefined ? undefined : this.#connectionOf(kept);
 	}
 
-	/** Asks the Pis not asked lately how they stand, as long as the app has patience for. */
+	/**
+	 * Asks the Pis not asked lately how they stand. Waits only for those not known yet, as long as the app has patience
+	 * for: the app asks for the list each time it opens a Pi, and what is known is a minute old at most. A Pi that went or
+	 * came back meanwhile shows at the next ask, and opening one that went fails and is tried again by the app.
+	 */
 	async refresh(): Promise<void> {
-		const old = this.all().filter(({ checkedAt }) => Date.now() - checkedAt > FRESH_MS);
-		await settledWithin(Promise.all(old.map((connection) => connection.check())), LIST_WAIT_MS);
+		const unknown: Promise<void>[] = [];
+		for (const connection of this.all()) {
+			if (Date.now() - connection.checkedAt <= FRESH_MS) continue;
+			const checked = connection.check();
+			if (connection.status === "checking") unknown.push(checked);
+		}
+		await settledWithin(Promise.all(unknown), LIST_WAIT_MS);
 	}
 
 	/** Keeps what a sign-in handed over; answers its Pi's id. */

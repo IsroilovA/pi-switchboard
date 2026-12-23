@@ -23,6 +23,7 @@ import { type SwitchboardServer, switchboardServer, workFacet } from "./support/
 
 /** Often enough to wait for in a test. */
 const CHECK_EVERY_MS = 100;
+const SIGNED_IN = "/_pi-roam/signed-in";
 const SIGN_OUT = "/_pi-roam/sign-out";
 const TOKENS = "/oauth/token";
 
@@ -136,7 +137,7 @@ describe("the checks", () => {
 			const other = await adopt("ann.1", { at: slow });
 			await online(id);
 			await online(other);
-			const release = held("/_pi-roam/signed-in", slow);
+			const release = held(SIGNED_IN, slow);
 			await pi.down();
 			await eventually("offline", async () => (await row(id))?.status === "offline");
 			await pi.up();
@@ -147,9 +148,19 @@ describe("the checks", () => {
 		}
 	});
 
+	it("don't hold up the list once the Pi is known", async (t) => {
+		await online(await adopt("ann.1"));
+		held(SIGNED_IN);
+		// Long enough ago for the list to ask again.
+		const now = Date.now();
+		t.mock.method(Date, "now", () => now + 10_000);
+		const answered = work((remotePis, ctx) => remotePis.list({}, ctx));
+		assert.equal((await answered)[0]?.status, "online");
+	});
+
 	it("are waited for by the list only a moment", async () => {
 		const id = await adopt("ann.1");
-		held("/_pi-roam/signed-in");
+		held(SIGNED_IN);
 		await switchboard.reload();
 		const asked = Date.now();
 		const [listed] = await work((remotePis, ctx) => remotePis.list({}, ctx));

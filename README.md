@@ -1,6 +1,6 @@
 # Pi Switchboard
 
-> **Early version.** Its server side is tested, but the Mac app itself has not been tried with it yet.
+> **Early version.** It works in the Mac app, but few people have used it yet.
 
 Open your other Pis from the Pi switcher of the [Pi Roam](https://pi.dev/roam) Mac app: a Pi on your own server, or one a
 friend shares with you. No Radius account needed.
@@ -26,10 +26,12 @@ Or use **Add plugin** on your Pi's Plugins page. If you copy the folder into Pi'
 
 The Pi now shows in the Mac app's switcher, under **Remote Pis**.
 
-A Pi needs an `https://` address that your Mac can reach. The Pi on this Mac, where you install
-the plugin, needs Pi Roam 1.10.0 or newer.
+Any Pi Roam works, with or without Cloudflare, at an `https://` address that your Mac can reach. The Pi on this Mac, where
+you install the plugin, needs Pi Roam 1.10.0 or newer.
 
-## If your Pi is behind Cloudflare Access
+## If that Pi is behind Cloudflare Access
+
+Skip this if it isn't.
 
 In the Access application's **Advanced settings**, once:
 
@@ -45,8 +47,9 @@ People you share the Pi with need their email in your Access policy, and an invi
   your Mac as you could open one, as any program of yours could.
 - Sign-ins are encrypted in your Pi's vault. The page in the app never gets them.
 - Removing a Pi also ends its sign-in over there, when that Pi can be reached.
-- Pis from Radius don't show in the switcher while this plugin is on. With the Radius plugin also on, Pi logs a harmless
-  conflict.
+- The switcher's Radius section makes room for your Pis while this plugin is on: Pis from Radius and **Sign In to Radius…**
+  don't show there. Radius itself still works, under **Global → Settings → Radius**. With the Radius plugin also on, Pi
+  logs a harmless conflict.
 - It answers commands the Mac app meant for Radius. An app update may break the switcher until the plugin is updated; your
   Pis still open in a browser.
 
