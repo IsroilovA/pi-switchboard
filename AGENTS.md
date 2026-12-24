@@ -51,6 +51,6 @@ Node's test runner waits forever for a server or socket a test left open, also w
 
 - Work on `dev`. `main` is what people install and get when they update, so it only takes tested releases.
 - A release: raise `version` in `plugin.json` and `package.json`, add its entry to `CHANGELOG.md`, run every check, try it in
-  the Mac app, then merge `dev` into `main` and tag it `v<version>`.
+  the Mac app, then merge `dev` into `main` by a pull request (`main` takes no direct push) and tag it `v<version>`.
 
 Don't commit, publish, release or install into a running Pi unless asked.
