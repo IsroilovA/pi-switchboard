@@ -10,7 +10,7 @@ export const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 /** Copies the plugin into `folder`; the copy's path. */
 export async function pluginCopy(folder: string): Promise<string> {
-	const copy = join(folder, "pi-switchboard");
+	const copy = join(folder, "pi-roam-switchboard");
 	for (const entry of await readdir(ROOT, { withFileTypes: true })) {
 		if (entry.isFile()) await cp(join(ROOT, entry.name), join(copy, entry.name));
 	}

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2]
+
+### Changed
+
+- The package and its repository are named `pi-roam-switchboard`. An install from the old address keeps working.
+- Published on npm. The Mac app installs from Git, as before.
+
 ## [0.1.1]
 
 ### Changed

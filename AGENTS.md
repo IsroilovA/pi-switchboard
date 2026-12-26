@@ -50,7 +50,10 @@ Node's test runner waits forever for a server or socket a test left open, also w
 ## Branches
 
 - Work on `dev`. `main` is what people install and get when they update, so it only takes tested releases.
-- A release: raise `version` in `plugin.json` and `package.json`, add its entry to `CHANGELOG.md`, run every check, try it in
-  the Mac app, then merge `dev` into `main` and tag it `v<version>`.
+- A release: on `dev`, raise `version` in `plugin.json` and `package.json`, add its entry to `CHANGELOG.md`, run every
+  check, try it in the Mac app, then merge `dev` into `main` by a pull request (`main` takes no direct push).
+- **Merging a new version publishes it**: `.github/workflows/release.yml` puts it on npm, tags it `v<version>` and makes the
+  GitHub release from its changelog entry. Never tag or publish by hand. A merge that keeps the version releases nothing,
+  but who installs from Git still gets it.
 
 Don't commit, publish, release or install into a running Pi unless asked.

@@ -3,7 +3,7 @@
 //
 // Of two commands with one name Pi takes the first by plugin name and reports the other. An installed plugin's name
 // starts with where it came from (`dir-`, `git-` or `npm-`), one in the owner's plugins folder is the folder's
-// (`pi-switchboard`): each sorts before `radius`, so these answer while this plugin is on.
+// (`pi-roam-switchboard`): each sorts before `radius`, so these answer while this plugin is on.
 
 import {
 	checkValue,

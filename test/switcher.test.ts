@@ -22,7 +22,12 @@ import { RemotePis } from "../remote-pis.ts";
 import { serveSwitcher } from "../switcher.ts";
 
 /** A name Pi gives this plugin installed from a folder, from git or from npm, and in the owner's plugins folder. */
-const NAMES = ["dir-pi-switchboard-aaaaaaaaaaaaa", "git-pi-switchboard-a", "npm-pi-switchboard-a", "pi-switchboard"];
+const NAMES = [
+	"dir-pi-roam-switchboard-aaaaaaaaaaaaa",
+	"git-pi-roam-switchboard-a",
+	"npm-pi-roam-switchboard-a",
+	"pi-roam-switchboard",
+];
 
 let host: Host<PiRoamPrincipal>;
 let pis: RemotePi[];
