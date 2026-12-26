@@ -1,6 +1,6 @@
 {
 	"name": "pi-roam-switchboard",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"type": "module",
 	"engines": {
 		"node": ">=26.15.1"
@@ -27,7 +27,15 @@
 	"keywords": [
 		"pi-roam-plugin"
 	],
-	"private": true,
+	"files": [
+		"*.ts",
+		"*.tsx",
+		"*.css",
+		"plugin.json",
+		"tsconfig.json",
+		"CHANGELOG.md",
+		"docs"
+	],
 	"exports": {
 		"./contract": "./contract.ts"
 	},

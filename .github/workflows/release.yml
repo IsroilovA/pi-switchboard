@@ -1,0 +1,70 @@
+# Releases what lands on `main` when its version is new: npm first, then the tag and the GitHub release. A push that
+# keeps the version releases nothing. Each step skips what is already done, so a failed run can be run again.
+#
+# npm trusts this file by its name (`npm trust list`), so there is no npm token. Renaming the file needs a new trust.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  npm:
+    name: Publish to npm
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # npm's trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+      - name: Publish a new version
+        run: |
+          name=$(jq -r .name package.json)
+          version=$(jq -r .version package.json)
+          # Asked by status, so an npm outage fails here instead of looking like a new version.
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$version")
+          case "$status" in
+            200) echo "$name@$version is on npm already" ;;
+            404) npm publish --ignore-scripts --access public ;;
+            *) echo "npm answered $status"; exit 1 ;;
+          esac
+
+  github:
+    name: Tag and GitHub release
+    needs: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Release a new version
+        run: |
+          version=$(jq -r .version package.json)
+          if gh release list --limit 1000 --json tagName --jq '.[].tagName' | grep -qxF "v$version"; then
+            echo "v$version is released already"
+            exit 0
+          fi
+          # The version's entry in the changelog: from its heading to the next.
+          awk -v heading="## [$version]" '/^## \[/ { on = index($0, heading) == 1; next } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"

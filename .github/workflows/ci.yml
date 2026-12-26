@@ -1,0 +1,33 @@
+# Every check and test, on a Mac as the plugin is for the Mac app. `release.yml` runs it too, before it publishes.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Checks and tests
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+      - run: npm ci --ignore-scripts
+      - name: The version is the same everywhere
+        run: |
+          version=$(jq -r .version package.json)
+          test "$(jq -r .version plugin.json)" = "$version"
+          grep -qF "## [$version]" CHANGELOG.md
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:page
