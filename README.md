@@ -10,11 +10,11 @@ You install it on your own Pi only. The Pis you connect to stay as they are.
 ## Install
 
 ```sh
-pi-roam plugin install git:github.com/IsroilovA/pi-switchboard
+pi-roam plugin install git:github.com/IsroilovA/pi-roam-switchboard
 ```
 
 Or use **Add plugin** on your Pi's Plugins page. If you copy the folder into Pi's plugins folder instead, keep its name
-`pi-switchboard`: the name decides whether it answers the app before Radius does. Then open **Global → Settings → Pi Switchboard**.
+`pi-roam-switchboard`: the name decides whether it answers the app before Radius does. Then open **Global → Settings → Pi Switchboard**.
 
 ## Add a Pi
 
